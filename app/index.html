@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>서울 지연 진단기</title>
+<style>
+:root{--ink:#1b2638;--sub:#5b6b82;--bg:#f6f8fb;--card:#fff;--line:#dbe3ee;--accent:#0b7476;--good:#0b7a4b;--warn:#9a5b00;--bad:#b3261e}
+@media(prefers-color-scheme:dark){:root{--ink:#e3ebf7;--sub:#9dadc4;--bg:#0b1322;--card:#121d32;--line:#26344f;--accent:#4fd1c5;--good:#5ddc9a;--warn:#f0b95a;--bad:#ff8a80}}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Pretendard','Malgun Gothic',sans-serif;line-height:1.7;color:var(--ink);background:var(--bg);word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:720px;margin:0 auto;padding:32px 20px 64px}
+h1{font-size:1.9rem;margin:0 0 8px}h2{font-size:1.2rem;margin:0 0 10px}
+.help{font-size:1.15rem;font-weight:700;border-left:4px solid var(--accent);padding-left:14px}
+.note,.paper{color:var(--sub);font-size:.9rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-top:18px}
+label{display:block;font-weight:700;margin-bottom:10px}
+select,input,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 12px;max-width:100%;width:100%;margin-top:4px}
+button{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:700;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:8px 0}
+dl div{border:1px solid var(--line);border-radius:10px;padding:10px}dt{color:var(--sub);font-size:.85rem}dd{margin:0;font-size:1.2rem}
+.verdict{font-weight:800;font-size:1.15rem;margin:14px 0 6px}.good{color:var(--good)}.warn{color:var(--warn)}.bad{color:var(--bad)}.info{color:var(--accent)}
+.bar{margin:12px 0}.bar span,.bar b{display:block}.bar i{display:block;height:12px;border-radius:6px;background:var(--accent);min-width:4px}
+code{border:1px solid var(--line);border-radius:6px;padding:0 5px}
+</style>
+</head>
+<body>
+<main>
+<h1>서울 지연 진단기</h1>
+<p class="paper">적용한 논문: 거리는 인터넷 지연의 순서를 정하는가: RIPE Atlas 앵커 메시 측정으로 본 서울행 왕복 지연시간 (김현준, 2026)</p>
+<p class="help">이 앱은 해외에서 서울 서버를 쓰는 사람이, 자기 지연(ping)이 보통 수준인지 판단하도록 돕습니다.</p>
+<p>멀다고 꼭 더 느리지는 않았습니다. 그래서 거리만 보지 않고, 같은 나라의 실제 측정값과 비교합니다.</p>
+<noscript><p class="verdict bad">이 앱은 JavaScript를 켜야 동작합니다.</p></noscript>
+
+<section>
+<h2>1. 내 나라의 실측 지연 보기</h2>
+<label>나라<select id="c1"></select></label>
+<div id="r1" aria-live="polite"></div>
+</section>
+
+<section>
+<h2>2. 내 ping 판정하기</h2>
+<form id="judge" novalidate>
+<label>접속하는 나라<select id="c2"></select></label>
+<label>서울 서버까지의 최소 ping (ms)<input id="ping" inputmode="decimal" autocomplete="off" placeholder="예: 250"></label>
+<button>판정하기</button>
+</form>
+<p class="note">재는 법: 명령 창에서 <code>ping -n 20 서버주소</code> (macOS·Linux는 <code>ping -c 20 서버주소</code>)를 실행하고 <b>최소값</b>을 넣습니다. 서버가 실제로 서울에 있어야 합니다. 입력값은 어디에도 전송하지 않습니다.</p>
+<div id="r2" aria-live="polite"></div>
+</section>
+
+<section>
+<h2>3. 두 나라 비교하기</h2>
+<label>첫 번째 나라<select id="c3"></select></label>
+<label>두 번째 나라<select id="c4"></select></label>
+<div id="r3" aria-live="polite"></div>
+</section>
+
+<section>
+<h2>이 결과를 읽을 때 알아둘 것</h2>
+<ul>
+<li>논문의 가설(거리가 멀수록 지연이 길다, ρ ≥ 0.7)은 <b>지지되지 않았습니다</b>(ρ = 0.076).</li>
+<li>1,013곳 모두 빛의 하한(거리 100km당 1ms)보다 느렸고, 그 비율의 중앙값은 3.08배였습니다.</li>
+<li>2026-11-29 하루, 데이터센터 장비에서 잰 값입니다. 가정·모바일 인터넷은 더 느릴 수 있습니다.</li>
+<li>'빠름·보통·느림'은 그 나라 측정값의 사분위로 나눈 이 앱의 기준이며, 논문의 판정 기준은 아닙니다.</li>
+<li>허브 우회 설명은 사후 탐색 결과라 검증된 결론이 아닙니다.</li>
+</ul>
+<p class="note">데이터: RIPE Atlas 공개 측정 23149914 (1,013곳, 113개국)</p>
+</section>
+</main>
+<script src="data.js"></script>
+<script src="logic.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
