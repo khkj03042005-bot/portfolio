@@ -5,98 +5,115 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>서울 지연 진단기</title>
 <style>
-:root{--navy:#0d1b33;--bright:#5eead4;--ink:#1b2638;--sub:#5b6b82;--bg:#f6f8fb;--card:#fff;--line:#dbe3ee;--accent:#0b7476;--soft:#e3f4f2;--good:#0b7a4b;--warn:#9a5b00;--bad:#b3261e}
-@media(prefers-color-scheme:dark){:root{--ink:#e3ebf7;--sub:#9dadc4;--bg:#0b1322;--card:#121d32;--line:#26344f;--accent:#4fd1c5;--soft:#16324a;--good:#5ddc9a;--warn:#f0b95a;--bad:#ff8a80}}
-*{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;font-family:'Pretendard','Malgun Gothic',sans-serif;line-height:1.7;color:var(--ink);background:var(--bg);word-break:keep-all;overflow-wrap:anywhere}
-.wrap{position:relative;max-width:720px;margin:0 auto;padding:0 20px}
-header{position:relative;overflow:hidden;background:linear-gradient(135deg,var(--navy),#142a4f 60%,#0f3d52);color:#fff;padding:44px 0 36px}
-header svg{position:absolute;inset:0;width:100%;height:100%;opacity:.3}
-h1{font-size:clamp(2.1rem,8vw,3rem);margin:0 0 6px;line-height:1.25}
-.paper{color:#a9bdd9;font-size:.88rem;margin:0 0 22px}
-.help{font-size:clamp(1.15rem,3.6vw,1.35rem);font-weight:700;border-left:4px solid var(--bright);padding-left:14px;margin:0 0 14px}
-.lead{color:#d5e3f5;margin:0 0 18px}
-header nav a{display:inline-block;margin:6px 8px 0 0;padding:8px 16px;border:1px solid rgba(255,255,255,.35);border-radius:999px;color:#fff;text-decoration:none;font-size:.92rem}
-header nav a:hover{background:var(--bright);border-color:var(--bright);color:var(--navy)}
-main{padding-top:6px;padding-bottom:64px}
-section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;margin-top:20px;box-shadow:0 6px 20px rgba(13,27,51,.06);scroll-margin-top:12px}
-h2{display:flex;align-items:center;gap:12px;font-size:1.2rem;margin:0 0 16px}
-.step{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--accent);color:var(--card);font-weight:800}
-.note{color:var(--sub);font-size:.9rem}
-label{display:block;font-weight:700;margin-bottom:12px}
-select,input,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 14px;max-width:100%;width:100%;margin-top:4px}
-input{font-size:1.3rem;font-weight:700}
-button{background:var(--accent);border-color:var(--accent);color:var(--card);font-weight:800;cursor:pointer}
-button:hover{filter:brightness(1.1)}
-:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:8px 0}
-dl div{background:var(--soft);border-radius:12px;padding:12px}dt{color:var(--sub);font-size:.85rem}dd{margin:0;font-size:1.35rem}
-.verdict{font-weight:800;font-size:1.25rem;margin:16px 0 8px;padding:12px 16px;border:2px solid currentColor;border-radius:12px}
-.good{color:var(--good)}.warn{color:var(--warn)}.bad{color:var(--bad)}.info{color:var(--accent)}
-.gauge{margin:18px 0 6px}
-.track{position:relative;height:14px;border-radius:7px;background:var(--line);margin:30px 0 8px}
-.track .mid{position:absolute;top:0;bottom:0;background:var(--accent);opacity:.55;border-radius:7px}
-.track .me{position:absolute;top:-6px;width:6px;height:26px;margin-left:-3px;border-radius:3px;background:var(--ink)}
-.track .me span{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:.85rem;font-weight:800}
-.track .me.l span{left:0;transform:none}.track .me.r span{left:auto;right:0;transform:none}
-.ends{display:flex;justify-content:space-between;color:var(--sub);font-size:.82rem}
-.bar{margin:14px 0}.bar span,.bar b{display:block}.bar .rail{background:var(--soft);border-radius:8px}.bar i{display:block;height:16px;border-radius:8px;background:var(--accent);min-width:4px}
-code{border:1px solid var(--line);border-radius:6px;padding:0 5px}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+:root{--ink:#182230;--sub:#5d6877;--bg:#eef1f4;--card:#fff;--line:#dde3ea;--head:#14284b;--accent:#2457d6;--me:#e8590c;--good:#17663a;--warn:#8a5300;--bad:#a3231b;--goodbg:#e6f4ec;--warnbg:#fdf1dc;--badbg:#fdeae8}
+@media(prefers-color-scheme:dark){:root{--ink:#edf1f7;--sub:#a3adbc;--bg:#0e1116;--card:#181d25;--line:#2d3542;--head:#1b2f57;--accent:#7ea2ff;--me:#ff8f4d;--good:#7ddca6;--warn:#f0bd66;--bad:#ff9a91;--goodbg:#15301f;--warnbg:#33270f;--badbg:#3a1a18}}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Pretendard','Malgun Gothic',sans-serif;font-size:15px;line-height:1.55;color:var(--ink);background:var(--bg);word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:520px;margin:0 auto;min-height:100vh;background:var(--card)}
+header{background:var(--head);color:#fff;padding:18px 18px 14px}
+h1{font-size:1.5rem;margin:0 0 6px;letter-spacing:-.02em}
+p{margin:8px 0}
+.help{font-weight:700;margin:0 0 8px}
+.paper{margin:0;font-size:.75rem;color:#b9c6dd;line-height:1.45}
+.body{padding:14px 18px}
+.note,summary{color:var(--sub);font-size:.82rem}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--bg);border-radius:10px;padding:4px;margin-bottom:14px}
+nav button{background:none;border:0;border-radius:7px;padding:8px 2px;font:inherit;font-size:.9rem;color:var(--sub);cursor:pointer}
+nav button[aria-selected=true]{background:var(--accent);color:var(--card);font-weight:700}
+label{display:block;margin-bottom:8px;font-size:.82rem;font-weight:700}
+select,input,form button{display:block;width:100%;font:inherit;font-size:1rem;font-weight:400;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+form button{background:var(--accent);border-color:var(--accent);color:var(--card);font-weight:700;cursor:pointer}
+:focus-visible{outline:3px solid var(--me);outline-offset:2px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:start}
+.row{display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:8px}
+.row input{margin:0}.row button{width:auto;padding:8px 18px}
+.result{border-radius:10px;padding:10px 12px;margin:10px 0 4px}
+.result.good{background:var(--goodbg)}.result.warn{background:var(--warnbg)}.result.bad{background:var(--badbg)}.result.info{background:var(--bg)}
+.verdict{font-weight:800;font-size:1.2rem;margin:0}
+.good .verdict,.verdict.good{color:var(--good)}.warn .verdict,.verdict.warn{color:var(--warn)}.bad .verdict,.verdict.bad{color:var(--bad)}.verdict.info{color:var(--accent)}
+.result p:not(.verdict){margin:4px 0 0;font-size:.9rem}
+.big{font-size:2.2rem;font-weight:800;color:var(--accent);margin:4px 0 0;letter-spacing:-.02em}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+td{border-bottom:1px solid var(--line);padding:6px 0}td+td{text-align:right}
+.strip{display:block;width:100%;height:auto;margin-top:4px}
+.strip .half{fill:var(--accent);opacity:.12}.strip .dot{fill:var(--accent);opacity:.5}
+.strip .me{fill:var(--me);stroke:var(--card);stroke-width:2.5}.strip text{fill:var(--sub);font-size:11px}.strip .metext{fill:var(--me);font-weight:700}
+.who{display:flex;justify-content:space-between;margin-top:10px;font-size:.9rem}
+details{margin-top:10px}summary{cursor:pointer}
+code{border:1px solid var(--line);border-radius:4px;padding:0 4px}
+footer{border-top:1px solid var(--line);margin-top:14px;padding-top:4px;color:var(--sub);font-size:.82rem}
 </style>
 </head>
 <body>
+<main>
 <header>
-<svg viewBox='0 0 1000 600' preserveAspectRatio='xMidYMid slice' aria-hidden='true'><g stroke='#5eead4' stroke-width='1' fill='none'><path d='M620 80L760 150L900 90M760 150L730 290L880 330L960 230L900 90M730 290L610 370L700 500L880 330M610 370L470 520L700 500L850 540M960 230L1000 420L880 330'/></g><g fill='#5eead4'><circle cx='620' cy='80' r='5'/><circle cx='760' cy='150' r='5'/><circle cx='900' cy='90' r='5'/><circle cx='730' cy='290' r='5'/><circle cx='880' cy='330' r='5'/><circle cx='960' cy='230' r='5'/><circle cx='610' cy='370' r='5'/><circle cx='700' cy='500' r='5'/><circle cx='470' cy='520' r='5'/><circle cx='850' cy='540' r='5'/><circle cx='1000' cy='420' r='5'/></g></svg>
-<div class="wrap">
 <h1>서울 지연 진단기</h1>
-<p class="paper">적용한 논문: 거리는 인터넷 지연의 순서를 정하는가: RIPE Atlas 앵커 메시 측정으로 본 서울행 왕복 지연시간 (김현준, 2026)</p>
 <p class="help">이 앱은 해외에서 서울 서버를 쓰는 사람이, 자기 지연(ping)이 보통 수준인지 판단하도록 돕습니다.</p>
-<p class="lead">멀다고 꼭 더 느리지는 않았습니다. 그래서 거리만 보지 않고, 같은 나라의 실제 측정값과 비교합니다.</p>
-<nav aria-label="작업 바로 가기"><a href="#t1">1. 실측 지연 보기</a><a href="#t2">2. 내 ping 판정</a><a href="#t3">3. 두 나라 비교</a></nav>
-</div>
+<p class="paper">논문: 거리는 인터넷 지연의 순서를 정하는가: RIPE Atlas 앵커 메시 측정으로 본 서울행 왕복 지연시간 (김현준, 2026)</p>
 </header>
-<main class="wrap">
+<div class="body">
 <noscript><p class="verdict bad">이 앱은 JavaScript를 켜야 동작합니다.</p></noscript>
 
-<section id="t1">
-<h2><span class="step">1</span>내 나라의 실측 지연 보기</h2>
-<label>나라<select id="c1"></select></label>
-<div id="r1" aria-live="polite"></div>
-</section>
+<nav role="tablist" aria-label="할 일">
+<button type="button" role="tab" id="tab2" aria-controls="p2" aria-selected="true">내 ping 판정</button>
+<button type="button" role="tab" id="tab1" aria-controls="p1" aria-selected="false">나라별 지연</button>
+<button type="button" role="tab" id="tab3" aria-controls="p3" aria-selected="false">두 나라 비교</button>
+</nav>
 
-<section id="t2">
-<h2><span class="step">2</span>내 ping 판정하기</h2>
+<section id="p2" role="tabpanel" aria-labelledby="tab2">
 <form id="judge" novalidate>
 <label>접속하는 나라<select id="c2"></select></label>
-<label>서울 서버까지의 최소 ping (ms)<input id="ping" inputmode="decimal" autocomplete="off" placeholder="예: 250"></label>
-<button>판정하기</button>
+<label for="ping">서울 서버까지의 최소 ping (ms)</label>
+<div class="row"><input id="ping" inputmode="decimal" autocomplete="off" placeholder="예: 250"><button>판정하기</button></div>
 </form>
-<p class="note">재는 법: 명령 창에서 <code>ping -n 20 서버주소</code> (macOS·Linux는 <code>ping -c 20 서버주소</code>)를 실행하고 <b>최소값</b>을 넣습니다. 서버가 실제로 서울에 있어야 합니다. 입력값은 어디에도 전송하지 않습니다.</p>
 <div id="r2" aria-live="polite"></div>
+<details><summary>ping 재는 법</summary>
+<p class="note">명령 창에서 <code>ping -n 20 서버주소</code> (macOS·Linux는 <code>ping -c 20 서버주소</code>)를 실행하고 <b>최소값</b>을 넣습니다. 서버가 실제로 서울에 있어야 합니다. 입력값은 어디에도 전송하지 않습니다.</p>
+</details>
+<details class="know"><summary>이 화면에서 알아둘 것</summary>
+<ul>
+<li>'빠름·보통·느림'은 그 나라 측정값의 사분위로 나눈 이 앱의 기준이며, 논문의 판정 기준은 아닙니다.</li>
+<li>비교 대상은 데이터센터 장비의 측정값이라, 가정·모바일 인터넷은 더 느리게 나올 수 있습니다.</li>
+<li>느린 이유로 안내하는 허브 우회는 논문의 사후 탐색 결과이며 검증된 결론이 아닙니다.</li>
+</ul>
+<div id="n2"></div>
+</details>
 </section>
 
-<section id="t3">
-<h2><span class="step">3</span>두 나라 비교하기</h2>
+<section id="p1" role="tabpanel" aria-labelledby="tab1" hidden>
+<label>나라<select id="c1"></select></label>
+<div id="r1" aria-live="polite"></div>
+<details class="know"><summary>이 화면에서 알아둘 것</summary>
+<ul>
+<li>2026-11-29 하루 동안 잰 최소 지연이라 다른 날에는 다를 수 있습니다.</li>
+<li>빛의 하한은 거리 100km당 왕복 1ms입니다. 1,013곳 모두 이보다 느렸고, 비율의 중앙값은 3.08배였습니다.</li>
+<li>점의 좌우 위치만 지연 값입니다. 위아래는 점이 겹치지 않게 흩은 것입니다.</li>
+</ul>
+<div id="n1"></div>
+</details>
+</section>
+
+<section id="p3" role="tabpanel" aria-labelledby="tab3" hidden>
+<div class="pair">
 <label>첫 번째 나라<select id="c3"></select></label>
 <label>두 번째 나라<select id="c4"></select></label>
+</div>
 <div id="r3" aria-live="polite"></div>
-</section>
-
-<section>
-<h2>이 결과를 읽을 때 알아둘 것</h2>
+<details class="know"><summary>이 화면에서 알아둘 것</summary>
 <ul>
 <li>논문의 가설(거리가 멀수록 지연이 길다, ρ ≥ 0.7)은 <b>지지되지 않았습니다</b>(ρ = 0.076).</li>
-<li>1,013곳 모두 빛의 하한(거리 100km당 1ms)보다 느렸고, 그 비율의 중앙값은 3.08배였습니다.</li>
-<li>2026-11-29 하루, 데이터센터 장비에서 잰 값입니다. 가정·모바일 인터넷은 더 느릴 수 있습니다.</li>
-<li>'빠름·보통·느림'은 그 나라 측정값의 사분위로 나눈 이 앱의 기준이며, 논문의 판정 기준은 아닙니다.</li>
-<li>허브 우회 설명은 사후 탐색 결과라 검증된 결론이 아닙니다.</li>
+<li>두 나라의 거리와 지연은 각 나라 측정 지점의 중앙값입니다. 같은 나라 안에서도 지점마다 차이가 큽니다.</li>
+<li>한 쌍의 비교 결과를 다른 나라에 그대로 적용할 수는 없습니다.</li>
 </ul>
-<p class="note">데이터: RIPE Atlas 공개 측정 23149914 (1,013곳, 113개국)</p>
+<div id="n3"></div>
+</details>
 </section>
+
+<footer><p>데이터: RIPE Atlas 공개 측정 23149914 (1,013곳, 113개국)</p></footer>
+</div>
 </main>
-<script src="data.js"></script>
-<script src="logic.js"></script>
-<script src="app.js"></script>
+<script src="data.js?v=7"></script>
+<script src="logic.js?v=7"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>

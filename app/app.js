@@ -9,18 +9,32 @@ function fill(select, initial) {
   select.value = initial;
 }
 
-function facts(list) {
-  return '<dl>' + list.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('') + '</dl>';
+// 측정 지점 하나를 점 하나로 그린다. 위아래 위치는 겹침을 줄이려는 것일 뿐 값이 아니다.
+function strip(code, lo, hi, me) {
+  const s = summarize(DATA[code]), span = hi - lo || 1;
+  const x = v => 8 + (v - lo) / span * 304;
+  const dots = DATA[code].map((r, i) => `<circle class="dot" cx="${x(r[1]).toFixed(1)}" cy="${34 + ((i * 7) % 11 - 5) * 2.4}" r="3"/>`).join('');
+  const half = s.n < SMALL_N ? '' : `<rect class="half" x="${x(s.q25)}" y="18" width="${x(s.q75) - x(s.q25)}" height="32" rx="4"/>`;
+  let mine = '';
+  if (me !== undefined) {
+    const mx = x(me), anchor = mx < 50 ? 'start' : mx > 270 ? 'end' : 'middle';
+    mine = `<circle class="me" cx="${mx}" cy="34" r="7"/><text class="metext" x="${mx}" y="12" text-anchor="${anchor}">내 값 ${fmt(me, 1)}</text>`;
+  }
+  return `<svg class="strip" viewBox="0 0 320 68" role="img" aria-label="${nameOf(code)} 측정 지점 ${s.n}곳의 지연 분포">${half}${dots}${mine}
+    <text x="0" y="65">${fmt(lo)} ms</text><text x="320" y="65" text-anchor="end">${fmt(hi)} ms</text></svg>`;
 }
 
 function showCountry() {
   const code = $('c1').value, s = summarize(DATA[code]);
-  $('r1').innerHTML = facts([
-    ['서울까지 거리(중앙값)', `${fmt(s.km)} km`],
+  const rows = [
     ['빛의 하한', `${fmt(s.floor, 1)} ms`],
-    ['실측 최소 지연(중앙값)', `<strong>${fmt(s.ms, 1)} ms</strong>`],
     ['하한 대비', `${fmt(s.ratio, 2)}배`],
-  ]) + `<p class="note">측정 지점 ${s.n}곳, 범위 ${fmt(s.min, 1)} ~ ${fmt(s.max, 1)} ms${s.n < SMALL_N ? ' · 지점이 적어 참고만 하세요.' : ''}</p>`;
+    ['서울까지 거리(중앙값)', `${fmt(s.km)} km`],
+  ];
+  $('r1').innerHTML = `<p class="big">${fmt(s.ms, 1)} ms</p><p class="note">실측 최소 지연(중앙값) · 점 하나가 측정 지점 하나</p>
+    ${strip(code, s.min, s.max)}
+    <table>${rows.map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join('')}</table>
+    <p class="note">측정 지점 ${s.n}곳, 범위 ${fmt(s.min, 1)} ~ ${fmt(s.max, 1)} ms${s.n < SMALL_N ? ' · 지점이 적어 참고만 하세요.' : ''}</p>`;
 }
 
 const VERDICT = {
@@ -48,29 +62,18 @@ function advice(r) {
   }
 }
 
-// 이 나라 실측 범위 위에 내 값을 찍는다. 진한 구간은 가운데 절반.
-function gauge(r) {
-  const s = r.stats;
-  const lo = Math.min(s.min, r.ping), hi = Math.max(s.max, r.ping), span = hi - lo || 1;
-  const at = v => (v - lo) / span * 100;
-  const x = at(r.ping), side = x < 15 ? ' l' : x > 85 ? ' r' : '';
-  const mid = s.n < SMALL_N ? '' : `<i class="mid" style="left:${at(s.q25)}%;width:${at(s.q75) - at(s.q25)}%"></i>`;
-  return `<div class="gauge" aria-hidden="true"><div class="track">${mid}<i class="me${side}" style="left:${x}%"><span>내 값 ${fmt(r.ping, 1)}</span></i></div>
-    <div class="ends"><span>← 빠름</span><span>느림 →</span></div>
-    <p class="note">이 나라 실측 범위 ${fmt(s.min, 1)} ~ ${fmt(s.max, 1)} ms${mid ? ' · 진한 구간은 가운데 절반' : ''}</p></div>`;
-}
-
 function showJudge(event) {
   event.preventDefault();
   const parsed = parsePing($('ping').value), out = $('r2');
   $('ping').setAttribute('aria-invalid', String(!!parsed.error));
-  if (parsed.error) { out.innerHTML = `<p class="verdict bad">${parsed.error}</p>`; return; }
-  const r = judge(DATA[$('c2').value], parsed.value);
+  if (parsed.error) { out.innerHTML = `<div class="result bad"><p class="verdict">${parsed.error}</p></div>`; return; }
+  const code = $('c2').value, r = judge(DATA[code], parsed.value), s = r.stats;
   const [tone, title] = VERDICT[r.kind];
-  out.innerHTML = `<p class="verdict ${tone}">${title}</p>
-    ${r.kind === 'impossible' ? '' : gauge(r)}
-    <p>입력값 ${fmt(r.ping, 1)} ms는 빛의 하한의 ${fmt(r.ratio, 2)}배입니다. 전 세계 중앙값은 3.08배입니다.</p>
-    <p>${advice(r)}</p>`;
+  const graph = r.kind === 'impossible' ? '' : strip(code, Math.min(s.min, r.ping), Math.max(s.max, r.ping), r.ping)
+    + `<p class="note">점 하나가 측정 지점 하나${s.n < SMALL_N ? '' : ' · 옅은 칸은 가운데 절반'} · 왼쪽일수록 빠름</p>`;
+  out.innerHTML = `<div class="result ${tone}"><p class="verdict">${title}</p><p>${advice(r)}</p></div>
+    ${graph}
+    <p class="note">입력값은 빛의 하한의 ${fmt(r.ratio, 2)}배입니다(전 세계 중앙값 3.08배).</p>`;
 }
 
 function showCompare() {
@@ -79,18 +82,40 @@ function showCompare() {
   const sa = summarize(DATA[a]), sb = summarize(DATA[b]);
   const [nearC, near, farC, far] = sa.km <= sb.km ? [a, sa, b, sb] : [b, sb, a, sa];
   const reversed = far.ms < near.ms;
-  const max = Math.max(sa.ms, sb.ms);
-  const bar = (c, s) => `<div class="bar"><span>${nameOf(c)} · ${fmt(s.km)} km</span><div class="rail"><i style="width:${s.ms / max * 100}%"></i></div><b>${fmt(s.ms, 1)} ms</b></div>`;
-  out.innerHTML = bar(nearC, near) + bar(farC, far) +
+  const lo = Math.min(sa.min, sb.min), hi = Math.max(sa.max, sb.max);
+  const row = (c, s) => `<div class="who"><span><b>${nameOf(c)}</b> · ${fmt(s.km)} km</span><b>${fmt(s.ms, 1)} ms</b></div>${strip(c, lo, hi)}`;
+  out.innerHTML = row(nearC, near) + row(farC, far) +
     `<p class="verdict ${reversed ? 'warn' : 'info'}">${reversed
       ? `${nameOf(farC)}이(가) 더 먼데도 더 빠릅니다`
       : '이 두 나라는 가까운 쪽이 더 빠르거나 같습니다'}</p>
     <p class="note">${reversed ? '' : '두 나라만의 결과입니다. '}전체 1,013곳에서는 거리 순서와 지연 순서가 거의 관계없었습니다(ρ = 0.076).${Math.min(sa.n, sb.n) < SMALL_N ? ' 측정 지점이 5곳 미만인 나라가 있어 참고만 하세요.' : ''}</p>`;
 }
 
+// 각 탭의 '알아둘 것' 아래쪽을 고른 나라에 맞게 채운다.
+function showNotes(listId, codes) {
+  $(listId).innerHTML = [...new Set(codes)].map(c =>
+    `<p><b>${nameOf(c)}</b></p><ul>${countryNotes(c, DATA[c]).map(n => `<li>${n}</li>`).join('')}</ul>`).join('');
+}
+const refreshNotes = () => {
+  showNotes('n1', [$('c1').value]);
+  showNotes('n2', [$('c2').value]);
+  showNotes('n3', [$('c3').value, $('c4').value]);
+};
+
+const tabs = [...document.querySelectorAll('[role=tab]')];
+for (const tab of tabs) tab.addEventListener('click', () => {
+  for (const t of tabs) {
+    t.setAttribute('aria-selected', String(t === tab));
+    $(t.getAttribute('aria-controls')).hidden = t !== tab;
+  }
+});
+
 fill($('c1'), 'DE'); fill($('c2'), 'DE'); fill($('c3'), 'DE'); fill($('c4'), 'US');
 $('c1').addEventListener('change', showCountry);
 $('judge').addEventListener('submit', showJudge);
 $('c3').addEventListener('change', showCompare);
 $('c4').addEventListener('change', showCompare);
-showCountry(); showCompare();
+for (const id of ['c1', 'c2', 'c3', 'c4']) $(id).addEventListener('change', refreshNotes);
+// 판정할 나라를 바꾸면 이전 나라의 결과는 지운다.
+$('c2').addEventListener('change', () => { $('r2').innerHTML = ''; });
+showCountry(); showCompare(); refreshNotes();
