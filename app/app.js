@@ -48,6 +48,18 @@ function advice(r) {
   }
 }
 
+// 이 나라 실측 범위 위에 내 값을 찍는다. 진한 구간은 가운데 절반.
+function gauge(r) {
+  const s = r.stats;
+  const lo = Math.min(s.min, r.ping), hi = Math.max(s.max, r.ping), span = hi - lo || 1;
+  const at = v => (v - lo) / span * 100;
+  const x = at(r.ping), side = x < 15 ? ' l' : x > 85 ? ' r' : '';
+  const mid = s.n < SMALL_N ? '' : `<i class="mid" style="left:${at(s.q25)}%;width:${at(s.q75) - at(s.q25)}%"></i>`;
+  return `<div class="gauge" aria-hidden="true"><div class="track">${mid}<i class="me${side}" style="left:${x}%"><span>내 값 ${fmt(r.ping, 1)}</span></i></div>
+    <div class="ends"><span>← 빠름</span><span>느림 →</span></div>
+    <p class="note">이 나라 실측 범위 ${fmt(s.min, 1)} ~ ${fmt(s.max, 1)} ms${mid ? ' · 진한 구간은 가운데 절반' : ''}</p></div>`;
+}
+
 function showJudge(event) {
   event.preventDefault();
   const parsed = parsePing($('ping').value), out = $('r2');
@@ -56,6 +68,7 @@ function showJudge(event) {
   const r = judge(DATA[$('c2').value], parsed.value);
   const [tone, title] = VERDICT[r.kind];
   out.innerHTML = `<p class="verdict ${tone}">${title}</p>
+    ${r.kind === 'impossible' ? '' : gauge(r)}
     <p>입력값 ${fmt(r.ping, 1)} ms는 빛의 하한의 ${fmt(r.ratio, 2)}배입니다. 전 세계 중앙값은 3.08배입니다.</p>
     <p>${advice(r)}</p>`;
 }
@@ -67,7 +80,7 @@ function showCompare() {
   const [nearC, near, farC, far] = sa.km <= sb.km ? [a, sa, b, sb] : [b, sb, a, sa];
   const reversed = far.ms < near.ms;
   const max = Math.max(sa.ms, sb.ms);
-  const bar = (c, s) => `<div class="bar"><span>${nameOf(c)} · ${fmt(s.km)} km</span><i style="width:${s.ms / max * 100}%"></i><b>${fmt(s.ms, 1)} ms</b></div>`;
+  const bar = (c, s) => `<div class="bar"><span>${nameOf(c)} · ${fmt(s.km)} km</span><div class="rail"><i style="width:${s.ms / max * 100}%"></i></div><b>${fmt(s.ms, 1)} ms</b></div>`;
   out.innerHTML = bar(nearC, near) + bar(farC, far) +
     `<p class="verdict ${reversed ? 'warn' : 'info'}">${reversed
       ? `${nameOf(farC)}이(가) 더 먼데도 더 빠릅니다`

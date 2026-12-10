@@ -5,42 +5,68 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>서울 지연 진단기</title>
 <style>
-:root{--ink:#1b2638;--sub:#5b6b82;--bg:#f6f8fb;--card:#fff;--line:#dbe3ee;--accent:#0b7476;--good:#0b7a4b;--warn:#9a5b00;--bad:#b3261e}
-@media(prefers-color-scheme:dark){:root{--ink:#e3ebf7;--sub:#9dadc4;--bg:#0b1322;--card:#121d32;--line:#26344f;--accent:#4fd1c5;--good:#5ddc9a;--warn:#f0b95a;--bad:#ff8a80}}
-*{box-sizing:border-box}
+:root{--navy:#0d1b33;--bright:#5eead4;--ink:#1b2638;--sub:#5b6b82;--bg:#f6f8fb;--card:#fff;--line:#dbe3ee;--accent:#0b7476;--soft:#e3f4f2;--good:#0b7a4b;--warn:#9a5b00;--bad:#b3261e}
+@media(prefers-color-scheme:dark){:root{--ink:#e3ebf7;--sub:#9dadc4;--bg:#0b1322;--card:#121d32;--line:#26344f;--accent:#4fd1c5;--soft:#16324a;--good:#5ddc9a;--warn:#f0b95a;--bad:#ff8a80}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;font-family:'Pretendard','Malgun Gothic',sans-serif;line-height:1.7;color:var(--ink);background:var(--bg);word-break:keep-all;overflow-wrap:anywhere}
-main{max-width:720px;margin:0 auto;padding:32px 20px 64px}
-h1{font-size:1.9rem;margin:0 0 8px}h2{font-size:1.2rem;margin:0 0 10px}
-.help{font-size:1.15rem;font-weight:700;border-left:4px solid var(--accent);padding-left:14px}
-.note,.paper{color:var(--sub);font-size:.9rem}
-section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-top:18px}
-label{display:block;font-weight:700;margin-bottom:10px}
-select,input,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 12px;max-width:100%;width:100%;margin-top:4px}
-button{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:700;cursor:pointer}
+.wrap{position:relative;max-width:720px;margin:0 auto;padding:0 20px}
+header{position:relative;overflow:hidden;background:linear-gradient(135deg,var(--navy),#142a4f 60%,#0f3d52);color:#fff;padding:44px 0 36px}
+header svg{position:absolute;inset:0;width:100%;height:100%;opacity:.3}
+h1{font-size:clamp(2.1rem,8vw,3rem);margin:0 0 6px;line-height:1.25}
+.paper{color:#a9bdd9;font-size:.88rem;margin:0 0 22px}
+.help{font-size:clamp(1.15rem,3.6vw,1.35rem);font-weight:700;border-left:4px solid var(--bright);padding-left:14px;margin:0 0 14px}
+.lead{color:#d5e3f5;margin:0 0 18px}
+header nav a{display:inline-block;margin:6px 8px 0 0;padding:8px 16px;border:1px solid rgba(255,255,255,.35);border-radius:999px;color:#fff;text-decoration:none;font-size:.92rem}
+header nav a:hover{background:var(--bright);border-color:var(--bright);color:var(--navy)}
+main{padding-top:6px;padding-bottom:64px}
+section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;margin-top:20px;box-shadow:0 6px 20px rgba(13,27,51,.06);scroll-margin-top:12px}
+h2{display:flex;align-items:center;gap:12px;font-size:1.2rem;margin:0 0 16px}
+.step{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--accent);color:var(--card);font-weight:800}
+.note{color:var(--sub);font-size:.9rem}
+label{display:block;font-weight:700;margin-bottom:12px}
+select,input,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 14px;max-width:100%;width:100%;margin-top:4px}
+input{font-size:1.3rem;font-weight:700}
+button{background:var(--accent);border-color:var(--accent);color:var(--card);font-weight:800;cursor:pointer}
+button:hover{filter:brightness(1.1)}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:8px 0}
-dl div{border:1px solid var(--line);border-radius:10px;padding:10px}dt{color:var(--sub);font-size:.85rem}dd{margin:0;font-size:1.2rem}
-.verdict{font-weight:800;font-size:1.15rem;margin:14px 0 6px}.good{color:var(--good)}.warn{color:var(--warn)}.bad{color:var(--bad)}.info{color:var(--accent)}
-.bar{margin:12px 0}.bar span,.bar b{display:block}.bar i{display:block;height:12px;border-radius:6px;background:var(--accent);min-width:4px}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:8px 0}
+dl div{background:var(--soft);border-radius:12px;padding:12px}dt{color:var(--sub);font-size:.85rem}dd{margin:0;font-size:1.35rem}
+.verdict{font-weight:800;font-size:1.25rem;margin:16px 0 8px;padding:12px 16px;border:2px solid currentColor;border-radius:12px}
+.good{color:var(--good)}.warn{color:var(--warn)}.bad{color:var(--bad)}.info{color:var(--accent)}
+.gauge{margin:18px 0 6px}
+.track{position:relative;height:14px;border-radius:7px;background:var(--line);margin:30px 0 8px}
+.track .mid{position:absolute;top:0;bottom:0;background:var(--accent);opacity:.55;border-radius:7px}
+.track .me{position:absolute;top:-6px;width:6px;height:26px;margin-left:-3px;border-radius:3px;background:var(--ink)}
+.track .me span{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:.85rem;font-weight:800}
+.track .me.l span{left:0;transform:none}.track .me.r span{left:auto;right:0;transform:none}
+.ends{display:flex;justify-content:space-between;color:var(--sub);font-size:.82rem}
+.bar{margin:14px 0}.bar span,.bar b{display:block}.bar .rail{background:var(--soft);border-radius:8px}.bar i{display:block;height:16px;border-radius:8px;background:var(--accent);min-width:4px}
 code{border:1px solid var(--line);border-radius:6px;padding:0 5px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
-<main>
+<header>
+<svg viewBox='0 0 1000 600' preserveAspectRatio='xMidYMid slice' aria-hidden='true'><g stroke='#5eead4' stroke-width='1' fill='none'><path d='M620 80L760 150L900 90M760 150L730 290L880 330L960 230L900 90M730 290L610 370L700 500L880 330M610 370L470 520L700 500L850 540M960 230L1000 420L880 330'/></g><g fill='#5eead4'><circle cx='620' cy='80' r='5'/><circle cx='760' cy='150' r='5'/><circle cx='900' cy='90' r='5'/><circle cx='730' cy='290' r='5'/><circle cx='880' cy='330' r='5'/><circle cx='960' cy='230' r='5'/><circle cx='610' cy='370' r='5'/><circle cx='700' cy='500' r='5'/><circle cx='470' cy='520' r='5'/><circle cx='850' cy='540' r='5'/><circle cx='1000' cy='420' r='5'/></g></svg>
+<div class="wrap">
 <h1>서울 지연 진단기</h1>
 <p class="paper">적용한 논문: 거리는 인터넷 지연의 순서를 정하는가: RIPE Atlas 앵커 메시 측정으로 본 서울행 왕복 지연시간 (김현준, 2026)</p>
 <p class="help">이 앱은 해외에서 서울 서버를 쓰는 사람이, 자기 지연(ping)이 보통 수준인지 판단하도록 돕습니다.</p>
-<p>멀다고 꼭 더 느리지는 않았습니다. 그래서 거리만 보지 않고, 같은 나라의 실제 측정값과 비교합니다.</p>
+<p class="lead">멀다고 꼭 더 느리지는 않았습니다. 그래서 거리만 보지 않고, 같은 나라의 실제 측정값과 비교합니다.</p>
+<nav aria-label="작업 바로 가기"><a href="#t1">1. 실측 지연 보기</a><a href="#t2">2. 내 ping 판정</a><a href="#t3">3. 두 나라 비교</a></nav>
+</div>
+</header>
+<main class="wrap">
 <noscript><p class="verdict bad">이 앱은 JavaScript를 켜야 동작합니다.</p></noscript>
 
-<section>
-<h2>1. 내 나라의 실측 지연 보기</h2>
+<section id="t1">
+<h2><span class="step">1</span>내 나라의 실측 지연 보기</h2>
 <label>나라<select id="c1"></select></label>
 <div id="r1" aria-live="polite"></div>
 </section>
 
-<section>
-<h2>2. 내 ping 판정하기</h2>
+<section id="t2">
+<h2><span class="step">2</span>내 ping 판정하기</h2>
 <form id="judge" novalidate>
 <label>접속하는 나라<select id="c2"></select></label>
 <label>서울 서버까지의 최소 ping (ms)<input id="ping" inputmode="decimal" autocomplete="off" placeholder="예: 250"></label>
@@ -50,8 +76,8 @@ code{border:1px solid var(--line);border-radius:6px;padding:0 5px}
 <div id="r2" aria-live="polite"></div>
 </section>
 
-<section>
-<h2>3. 두 나라 비교하기</h2>
+<section id="t3">
+<h2><span class="step">3</span>두 나라 비교하기</h2>
 <label>첫 번째 나라<select id="c3"></select></label>
 <label>두 번째 나라<select id="c4"></select></label>
 <div id="r3" aria-live="polite"></div>
